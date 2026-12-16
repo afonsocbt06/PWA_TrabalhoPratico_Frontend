@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, resolveMediaUrl } from '../services/api';
 import { useVisitor } from '../context/VisitorContext';
-import { Compass, QrCode, ChevronRight, Search, Clock, MapPin, Award } from 'lucide-react';
+import { Compass, QrCode, ChevronRight, Search, Clock, MapPin, Award, Mail } from 'lucide-react';
 
 interface MuseuData {
   nome: string;
@@ -301,11 +301,11 @@ export const Home: React.FC = () => {
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        fontSize: '1.4rem',
+                        color: '#4F46E5',
                         flexShrink: 0,
                       }}
                     >
-                      🎨
+                      <Award size={24} />
                     </div>
                     <div style={{ minWidth: 0 }}>
                       <h3
@@ -318,8 +318,8 @@ export const Home: React.FC = () => {
                       >
                         {perc.nome}
                       </h3>
-                      <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>
-                        ⏱️ {perc.duracaoEstimada} min • {perc.pontos?.length || 0} Obras
+                      <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                        <Clock size={12} /> {perc.duracaoEstimada} min • {perc.pontos?.length || 0} Obras
                       </p>
                       <span
                         style={{
@@ -512,7 +512,9 @@ export const Home: React.FC = () => {
           <span style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
             <MapPin size={15} /> {museu.contactos?.morada}
           </span>
-          <span>✉️ {museu.contactos?.email}</span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+            <Mail size={15} /> {museu.contactos?.email}
+          </span>
         </section>
       )}
     </div>

@@ -447,7 +447,9 @@ export const DetalheObra: React.FC = () => {
             marginBottom: '1rem',
           }}
         >
-          🎖️ {avisoDistincao}
+          <span style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+            <Award size={16} color="#D97706" /> {avisoDistincao}
+          </span>
         </div>
       )}
 

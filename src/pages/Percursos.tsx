@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 import { useVisitor } from '../context/VisitorContext';
-import { Award, Check, ChevronRight, Clock, Compass } from 'lucide-react';
+import { Award, Check, ChevronRight, Clock, Compass, MapPin, Target, Star } from 'lucide-react';
 
 interface Percurso {
   _id: string;
@@ -73,14 +73,22 @@ export const Percursos: React.FC = () => {
               color: '#FDE68A',
             }}
           >
-            ⭐ {resumo?.pontuacaoTotal ?? 0} XP
+            <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+              <Star size={14} color="#FDE68A" /> {resumo?.pontuacaoTotal ?? 0} XP
+            </span>
           </div>
         </div>
 
         <div style={{ display: 'flex', gap: '1.25rem', marginTop: '1rem', fontSize: '0.82rem', color: '#CBD5E1', flexWrap: 'wrap' }}>
-          <span>📍 {resumo?.pontosVisitados.length ?? 0} obras visitadas</span>
-          <span>🎯 {resumo?.desafiosRespondidos.length ?? 0} desafios respondidos</span>
-          <span>🎖️ {resumo?.distincoesConquistadas.length ?? 0} distinções virtuais</span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+            <MapPin size={12} /> {resumo?.pontosVisitados.length ?? 0} obras visitadas
+          </span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+            <Target size={12} /> {resumo?.desafiosRespondidos.length ?? 0} desafios respondidos
+          </span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+            <Award size={12} /> {resumo?.distincoesConquistadas.length ?? 0} distinções virtuais
+          </span>
         </div>
 
         {resumo && resumo.distincoesConquistadas.length > 0 && (
@@ -97,7 +105,9 @@ export const Percursos: React.FC = () => {
                   fontWeight: 800,
                 }}
               >
-                🎖️ {d.titulo}
+                <span style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+                  <Award size={11} /> {d.titulo}
+                </span>
               </span>
             ))}
           </div>

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
-import { X, Zap, ArrowRight, Search } from 'lucide-react';
+import { X, Zap, ArrowRight, Search, Image } from 'lucide-react';
 
 interface PontoResumo {
   _id: string;
@@ -282,10 +282,10 @@ export const ScannerQR: React.FC = () => {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  fontSize: '1.2rem',
+                  color: '#FFFFFF',
                 }}
               >
-                🖼️
+                <Image size={20} />
               </div>
               <div>
                 <span style={{ display: 'block', fontSize: '0.7rem', fontWeight: 800, color: '#34D399' }}>

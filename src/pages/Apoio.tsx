@@ -136,7 +136,7 @@ export const Apoio: React.FC = () => {
           }}
         >
           <div style={{ padding: '0.9rem 1.1rem', borderBottom: '1px solid var(--border-color)', fontWeight: 800, fontSize: '0.95rem' }}>
-            🏛️ Apoio ao Visitante em Tempo Real
+            Apoio ao Visitante em Tempo Real
           </div>
 
           <div style={{ flex: 1, overflowY: 'auto', padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { api } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { BackofficeLayout } from '../../components/BackofficeLayout';
-import { ArrowUp, ArrowDown, Trash2, Edit3 } from 'lucide-react';
+import { ArrowUp, ArrowDown, Trash2, Edit3, Award } from 'lucide-react';
 
 export const BackofficePercursosDesafios: React.FC = () => {
   const { user } = useAuth();
@@ -232,7 +232,12 @@ export const BackofficePercursosDesafios: React.FC = () => {
               <div key={p._id} style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: '10px', padding: '0.9rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
                 <div>
                   <div style={{ fontWeight: 700, fontSize: '0.92rem' }}>{p.nome}</div>
-                  <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>{p.duracaoEstimada} min • {p.pontos?.length || 0} pontos • 🎖️ {p.distincaoVirtual?.titulo}</div>
+                  <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <span>{p.duracaoEstimada} min • {p.pontos?.length || 0} pontos</span>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+                      <Award size={11} color="#D97706" /> {p.distincaoVirtual?.titulo}
+                    </span>
+                  </div>
                 </div>
                 <div style={{ display: 'flex', gap: '0.4rem' }}>
                   {podePublicar && (
