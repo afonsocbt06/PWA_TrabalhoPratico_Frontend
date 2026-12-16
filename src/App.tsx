@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Link, useLocation } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
 import { VisitorProvider } from './context/VisitorContext';
@@ -136,12 +136,12 @@ const AppShell: React.FC = () => {
               Integrada de Gestão &amp; Guia do Visitante © 2026.
             </div>
             <div style={{ display: 'flex', gap: '1.25rem' }}>
-              <a href="/percursos">Percursos</a>
-              <a href="/loja">Loja</a>
-              <a href="/apoio">Apoio</a>
-              <a href="/login" style={{ color: '#4F46E5', fontWeight: 600 }}>
+              <Link to="/percursos">Percursos</Link>
+              <Link to="/loja">Loja</Link>
+              <Link to="/apoio">Apoio</Link>
+              <Link to="/login" style={{ color: '#4F46E5', fontWeight: 600 }}>
                 Backoffice
-              </a>
+              </Link>
             </div>
           </div>
         </footer>
