@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
-import { X, Zap, ArrowRight, Search, Image } from 'lucide-react';
+import { X, ArrowRight, Search, Image, Flashlight } from 'lucide-react';
 
 interface PontoResumo {
   _id: string;
@@ -25,7 +25,6 @@ export const ScannerQR: React.FC = () => {
     api.get('/pontos', { params: { limit: 6 } }).then((res) => {
       const lista = res.data.dados || [];
       setPontosPublicados(lista);
-      if (lista.length > 0) setPontoDetetado(lista[0]);
     });
   }, []);
 
@@ -78,251 +77,94 @@ export const ScannerQR: React.FC = () => {
       const res = await api.get(`/pontos/${codigo.trim()}`);
       setPontoDetetado(res.data);
     } catch {
-      setErro(`Nenhum ponto publicado encontrado para o código "${codigo}".`);
+      setErro(`Nenhum ponto encontrado para "${codigo}".`);
+    }
+  };
+
+  const toggleLanterna = async () => {
+    if (!videoRef.current || !cameraAtiva) return;
+    const stream = videoRef.current.srcObject as MediaStream | null;
+    const track = stream?.getVideoTracks()[0];
+    if (track && 'applyConstraints' in track) {
+      try {
+        // @ts-expect-error - torch is a non-standard constraint
+        await track.applyConstraints({ advanced: [{ torch: !lanternaAtiva }] });
+        setLanternaAtiva(!lanternaAtiva);
+      } catch {
+        // torch not supported
+      }
     }
   };
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: '#0B0F19',
-        color: '#FFFFFF',
-        zIndex: 200,
-        display: 'flex',
-        flexDirection: 'column',
-        overflowY: 'auto',
-      }}
-    >
-      <div style={{ padding: '1rem 1.25rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <button
-          onClick={() => navigate('/')}
-          style={{
-            width: '40px',
-            height: '40px',
-            borderRadius: '50%',
-            backgroundColor: '#1E293B',
-            color: '#FFFFFF',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <X size={20} />
-        </button>
+    <div style={{ minHeight: '100vh', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }}>
+      <header style={{ position: 'sticky', top: 0, zIndex: 50, backgroundColor: 'var(--bg-surface)', borderBottom: '1px solid var(--border-color)', padding: '0.75rem 1rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <button onClick={() => navigate('/')} style={{ width: '40px', height: '40px', borderRadius: '50%', backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><X size={20} /></button>
+        <h1 style={{ fontSize: '1.1rem', fontWeight: 700 }}>Ler Código QR</h1>
+        <button onClick={toggleLanterna} disabled={!cameraAtiva} style={{ width: '40px', height: '40px', borderRadius: '50%', backgroundColor: lanternaAtiva ? '#F59E0B' : 'var(--bg-input)', color: lanternaAtiva ? '#FFFFFF' : 'var(--text-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: cameraAtiva ? 1 : 0.5 }}><Flashlight size={18} /></button>
+      </header>
 
-        <span style={{ fontSize: '1rem', fontWeight: 700 }}>Leitor de QR Code</span>
+      <main style={{ maxWidth: '480px', margin: '0 auto', padding: '1.5rem 1rem', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+        {/* Scanner Area */}
+        <div style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: '16px', overflow: 'hidden', boxShadow: 'var(--card-shadow)' }}>
+          <div style={{ position: 'relative', aspectRatio: '1 / 1', backgroundColor: '#0F172A', overflow: 'hidden' }}>
+            <video ref={videoRef} autoPlay playsInline muted style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: cameraAtiva ? 1 : 0 }} />
+            
+            {/* Scan frame overlay */}
+            <div style={{ position: 'absolute', inset: '1.5rem', border: '2px solid #6366F1', borderRadius: '12px', boxShadow: '0 0 0 9999px rgba(15,23,42,0.6)', pointerEvents: 'none' }}>
+              <div style={{ position: 'absolute', top: -8, left: -8, width: 24, height: 24, borderTop: '3px solid #6366F1', borderLeft: '3px solid #6366F1' }} />
+              <div style={{ position: 'absolute', top: -8, right: -8, width: 24, height: 24, borderTop: '3px solid #6366F1', borderRight: '3px solid #6366F1' }} />
+              <div style={{ position: 'absolute', bottom: -8, left: -8, width: 24, height: 24, borderBottom: '3px solid #6366F1', borderLeft: '3px solid #6366F1' }} />
+              <div style={{ position: 'absolute', bottom: -8, right: -8, width: 24, height: 24, borderBottom: '3px solid #6366F1', borderRight: '3px solid #6366F1' }} />
+              <div style={{ position: 'absolute', top: '50%', left: 0, right: 0, height: '2px', backgroundColor: '#818CF8', boxShadow: '0 0 8px #6366F1' }} />
+            </div>
 
-        <button
-          onClick={() => setLanternaAtiva(!lanternaAtiva)}
-          style={{
-            width: '40px',
-            height: '40px',
-            borderRadius: '50%',
-            backgroundColor: lanternaAtiva ? '#F59E0B' : '#1E293B',
-            color: '#FFFFFF',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Zap size={18} />
-        </button>
-      </div>
-
-      {/* Área da Câmara / Mira */}
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '0.5rem 1rem' }}>
-        <div
-          style={{
-            width: '230px',
-            height: '230px',
-            borderRadius: '24px',
-            border: '2px solid rgba(99, 102, 241, 0.4)',
-            position: 'relative',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            overflow: 'hidden',
-            boxShadow: '0 0 40px rgba(79, 70, 229, 0.25)',
-            backgroundColor: '#0F172A',
-          }}
-        >
-          <video
-            ref={videoRef}
-            autoPlay
-            playsInline
-            muted
-            style={{
-              position: 'absolute',
-              inset: 0,
-              width: '100%',
-              height: '100%',
-              objectFit: 'cover',
-              opacity: cameraAtiva ? 1 : 0,
-            }}
-          />
-
-          <div style={{ position: 'absolute', top: 0, left: 0, width: 26, height: 26, borderTop: '4px solid #6366F1', borderLeft: '4px solid #6366F1', borderTopLeftRadius: 18 }} />
-          <div style={{ position: 'absolute', top: 0, right: 0, width: 26, height: 26, borderTop: '4px solid #6366F1', borderRight: '4px solid #6366F1', borderTopRightRadius: 18 }} />
-          <div style={{ position: 'absolute', bottom: 0, left: 0, width: 26, height: 26, borderBottom: '4px solid #6366F1', borderLeft: '4px solid #6366F1', borderBottomLeftRadius: 18 }} />
-          <div style={{ position: 'absolute', bottom: 0, right: 0, width: 26, height: 26, borderBottom: '4px solid #6366F1', borderRight: '4px solid #6366F1', borderBottomRightRadius: 18 }} />
-
-          <div
-            style={{
-              position: 'absolute',
-              top: '50%',
-              left: 12,
-              right: 12,
-              height: '2px',
-              backgroundColor: '#818CF8',
-              boxShadow: '0 0 12px #6366F1',
-            }}
-          />
-
-          {!cameraAtiva && (
-            <span style={{ fontSize: '0.78rem', color: '#94A3B8', textAlign: 'center', padding: '1rem', zIndex: 2 }}>
-              Aponte a câmara ou insira o código QR abaixo
-            </span>
-          )}
+            {!cameraAtiva && (
+              <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.75rem', color: '#94A3B8', padding: '1rem', zIndex: 1 }}>
+                <div style={{ width: '60px', height: '60px', borderRadius: '50%', backgroundColor: 'rgba(99,102,241,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#6366F1' }}><Image size={28} /></div>
+                <span style={{ fontSize: '0.9rem', textAlign: 'center', maxWidth: '240px' }}>Aponte a câmara para um código QR ou insira o código abaixo</span>
+              </div>
+            )}
+          </div>
         </div>
 
-        {/* Entrada manual / Simulação rápida */}
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (codigoManual.trim()) procurarPorCodigo(codigoManual);
-          }}
-          style={{
-            display: 'flex',
-            gap: '0.5rem',
-            marginTop: '1rem',
-            width: '100%',
-            maxWidth: '350px',
-          }}
-        >
-          <input
-            type="text"
-            value={codigoManual}
-            onChange={(e) => setCodigoManual(e.target.value)}
-            placeholder="Ex: QR-PNT-01"
-            style={{
-              flex: 1,
-              padding: '0.6rem 0.85rem',
-              borderRadius: '8px',
-              border: '1px solid #334155',
-              backgroundColor: '#1E293B',
-              color: '#FFFFFF',
-              fontSize: '0.85rem',
-            }}
-          />
-          <button
-            type="submit"
-            style={{
-              padding: '0.6rem 0.9rem',
-              borderRadius: '8px',
-              backgroundColor: '#4F46E5',
-              color: '#FFFFFF',
-              fontWeight: 700,
-              fontSize: '0.82rem',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.3rem',
-            }}
-          >
-            <Search size={15} /> Ler
-          </button>
-        </form>
+        {/* Manual Input */}
+        <div style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: '12px', padding: '1rem', boxShadow: 'var(--card-shadow)' }}>
+          <form onSubmit={(e) => { e.preventDefault(); if (codigoManual.trim()) procurarPorCodigo(codigoManual); }} style={{ display: 'flex', gap: '0.5rem' }}>
+            <input type="text" value={codigoManual} onChange={(e) => setCodigoManual(e.target.value)} placeholder="Ex: QR-PNT-01" style={{ flex: 1, padding: '0.7rem', borderRadius: '8px', border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)', fontSize: '0.9rem' }} />
+            <button type="submit" style={{ padding: '0.7rem 1.2rem', borderRadius: '8px', backgroundColor: '#4F46E5', color: '#FFFFFF', fontWeight: 700, fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}><Search size={18} /> Ler</button>
+          </form>
+        </div>
 
-        {/* Atalhos rápidos de placas QR */}
+        {/* Quick QR Codes */}
         {pontosPublicados.length > 0 && (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', justifyContent: 'center', marginTop: '0.75rem', maxWidth: '360px' }}>
-            {pontosPublicados.slice(0, 4).map((p) => (
-              <button
-                key={p._id}
-                onClick={() => procurarPorCodigo(p.codigoQR)}
-                style={{
-                  padding: '0.25rem 0.55rem',
-                  borderRadius: '6px',
-                  backgroundColor: '#1E293B',
-                  border: '1px solid #334155',
-                  color: '#CBD5E1',
-                  fontSize: '0.72rem',
-                  fontWeight: 600,
-                }}
-              >
-                {p.codigoQR}
-              </button>
-            ))}
+          <div style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: '12px', padding: '1rem', boxShadow: 'var(--card-shadow)' }}>
+            <p style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '0.5rem', textTransform: 'uppercase' }}>Códigos rápidos</p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
+              {pontosPublicados.slice(0, 5).map((p) => (
+                <button key={p._id} onClick={() => procurarPorCodigo(p.codigoQR)} style={{ padding: '0.35rem 0.65rem', borderRadius: '6px', backgroundColor: 'var(--bg-input)', border: '1px solid var(--border-color)', color: 'var(--text-secondary)', fontSize: '0.7rem', fontWeight: 600 }}>{p.codigoQR}</button>
+              ))}
+            </div>
           </div>
         )}
 
-        {erro && <p style={{ color: '#F87171', fontSize: '0.8rem', marginTop: '0.6rem' }}>{erro}</p>}
-      </div>
+        {erro && <p style={{ color: '#EF4444', fontSize: '0.85rem', textAlign: 'center', padding: '0.5rem' }}>{erro}</p>}
 
-      {/* Cartão do Ponto Detetado */}
-      {pontoDetetado && (
-        <div style={{ padding: '1rem 1.25rem 1.75rem 1.25rem', maxWidth: '420px', width: '100%', margin: 'auto auto 0 auto' }}>
-          <div
-            style={{
-              backgroundColor: '#1E293B',
-              borderRadius: '16px',
-              padding: '1.15rem',
-              border: '1px solid #334155',
-              boxShadow: '0 10px 25px rgba(0,0,0,0.4)',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.65rem' }}>
-              <div
-                style={{
-                  width: '36px',
-                  height: '36px',
-                  borderRadius: '8px',
-                  backgroundColor: '#4F46E5',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#FFFFFF',
-                }}
-              >
-                <Image size={20} />
-              </div>
-              <div>
-                <span style={{ display: 'block', fontSize: '0.7rem', fontWeight: 800, color: '#34D399' }}>
-                  CÓDIGO QR: {pontoDetetado.codigoQR}
-                </span>
-                <span style={{ display: 'block', fontSize: '0.96rem', fontWeight: 700, color: '#FFFFFF' }}>
-                  {pontoDetetado.titulo}
-                </span>
+        {/* Result Card */}
+        {pontoDetetado && (
+          <div style={{ backgroundColor: 'var(--bg-card)', border: '2px solid #4F46E5', borderRadius: '16px', padding: '1.25rem', boxShadow: 'var(--card-shadow)', animation: 'slideDown 0.3s ease-out' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.75rem' }}>
+              <div style={{ width: '44px', height: '44px', borderRadius: '10px', backgroundColor: '#4F46E5', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FFFFFF' }}><Image size={22} /></div>
+              <div style={{ flex: 1 }}>
+                <span style={{ display: 'block', fontSize: '0.65rem', fontWeight: 800, color: '#4F46E5', textTransform: 'uppercase' }}>QR: {pontoDetetado.codigoQR}</span>
+                <h2 style={{ fontSize: '1.1rem', fontWeight: 800, color: 'var(--text-primary)', marginTop: '0.2rem' }}>{pontoDetetado.titulo}</h2>
               </div>
             </div>
-
-            <p style={{ fontSize: '0.78rem', color: '#94A3B8', marginBottom: '0.9rem' }}>
-              {pontoDetetado.sala?.nome || 'Museu'} • {pontoDetetado.autor}
-            </p>
-
-            <button
-              onClick={() => navigate(`/obra/${pontoDetetado.codigoQR}`)}
-              style={{
-                width: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '0.5rem',
-                backgroundColor: '#4F46E5',
-                color: '#FFFFFF',
-                padding: '0.75rem',
-                borderRadius: '8px',
-                fontSize: '0.88rem',
-                fontWeight: 700,
-              }}
-            >
-              <span>Abrir Guia desta Obra</span>
-              <ArrowRight size={16} />
-            </button>
+            <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '1rem' }}>{pontoDetetado.sala?.nome || 'Museu'} • {pontoDetetado.autor}</p>
+            <button onClick={() => navigate(`/obra/${pontoDetetado.codigoQR}`)} style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', backgroundColor: '#4F46E5', color: '#FFFFFF', padding: '0.85rem', borderRadius: '10px', fontSize: '0.95rem', fontWeight: 700 }}><span>Abrir Guia</span><ArrowRight size={18} /></button>
           </div>
-        </div>
-      )}
+        )}
+      </main>
     </div>
   );
 };
