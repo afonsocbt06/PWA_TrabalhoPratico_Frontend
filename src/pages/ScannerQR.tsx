@@ -28,7 +28,6 @@ export const ScannerQR: React.FC = () => {
     });
   }, []);
 
-  const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
   const hasBarcodeDetector = 'BarcodeDetector' in window;
 
   useEffect(() => {
@@ -41,8 +40,9 @@ export const ScannerQR: React.FC = () => {
         stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
-          setCameraAtiva(true);
         }
+        // Câmara ativa para TODOS os browsers que suportam getUserMedia
+        setCameraAtiva(true);
 
         if (hasBarcodeDetector) {
           const detector = new (window as any).BarcodeDetector({ formats: ['qr_code'] });
@@ -60,10 +60,8 @@ export const ScannerQR: React.FC = () => {
               // ignore frame errors
             }
           }, 700);
-        } else if (isSafari) {
-          // Safari doesn't support BarcodeDetector - show message
-          setCameraAtiva(true);
         }
+        // Safari e outros sem BarcodeDetector: câmara ativa mas sem detecção automática
       } catch {
         setCameraAtiva(false);
       }
