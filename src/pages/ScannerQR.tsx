@@ -70,6 +70,18 @@ export const ScannerQR: React.FC = () => {
           await videoRef.current.play();
         } catch (playErr) {
           console.warn('Auto-play prevented:', playErr);
+          // Se não consegue reproduzir, nativo falhou
+          stream.getTracks().forEach(t => t.stop());
+          return false;
+        }
+      }
+      
+      // Verifica se o vídeo está realmente a reproduzir
+      if (videoRef.current) {
+        await new Promise(resolve => setTimeout(resolve, 500));
+        if (videoRef.current.paused || videoRef.current.ended || videoRef.current.readyState < 2) {
+          stream.getTracks().forEach(t => t.stop());
+          return false;
         }
       }
       
@@ -100,6 +112,9 @@ export const ScannerQR: React.FC = () => {
   const iniciarFallback = async () => {
     if (scannerRef.current) return;
     
+    // Pequeno delay para garantir que o elemento DOM está pronto
+    await new Promise(resolve => setTimeout(resolve, 100));
+    
     try {
       const scanner = new Html5Qrcode('qr-reader-fallback');
       scannerRef.current = scanner;
@@ -113,6 +128,7 @@ export const ScannerQR: React.FC = () => {
       
       setUsandoFallback(true);
       setCameraAtiva(true);
+      console.log('Fallback scanner started successfully');
     } catch (err) {
       console.error('Fallback scanner error:', err);
       setCameraAtiva(false);
@@ -124,9 +140,11 @@ export const ScannerQR: React.FC = () => {
     
     const init = async () => {
       nativeSuccess = await iniciarLeituraNativa();
+      console.log('Native camera success:', nativeSuccess, 'hasBarcodeDetector:', hasBarcodeDetector);
       
       // Se não tem BarcodeDetector ou falhou, usa fallback
       if (!nativeSuccess || !hasBarcodeDetector) {
+        console.log('Starting fallback scanner...');
         await iniciarFallback();
       } else {
         setCameraAtiva(true);
@@ -184,7 +202,7 @@ export const ScannerQR: React.FC = () => {
               style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: cameraAtiva && !usandoFallback ? 1 : 0 }} 
               onError={(e) => { console.error('Video error:', e); setCameraAtiva(false); }} 
             />
-            <div id="qr-reader-fallback" style={{ width: '100%', height: '100%', display: 'none' }} />
+            <div id="qr-reader-fallback" style={{ width: '100%', height: '100%', display: usandoFallback ? 'block' : 'none' }} />
             
             {/* Scan frame overlay */}
             <div style={{ position: 'absolute', inset: '1.5rem', border: '2px solid #6366F1', borderRadius: '12px', boxShadow: '0 0 0 9999px rgba(15,23,42,0.6)', pointerEvents: 'none' }}>
@@ -210,15 +228,7 @@ export const ScannerQR: React.FC = () => {
               </div>
             )}
 
-            {cameraAtiva && usandoFallback && (
-              <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.75rem', color: '#F59E0B', padding: '1rem', zIndex: 1, backgroundColor: 'rgba(15,23,42,0.9)' }}>
-                <div style={{ width: '60px', height: '60px', borderRadius: '50%', backgroundColor: 'rgba(245,158,11,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#F59E0B' }}><Image size={28} /></div>
-                <div style={{ textAlign: 'center', maxWidth: '280px' }}>
-                  <strong style={{ fontSize: '0.95rem', display: 'block', marginBottom: '0.5rem' }}>Leitor universal ativo</strong>
-                  <span style={{ fontSize: '0.85rem' }}>Aponte para o QR Code. Funciona em todos os navegadores.</span>
-                </div>
-              </div>
-            )}
+
 
             {cameraAtiva && !usandoFallback && !hasBarcodeDetector && (
               <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.75rem', color: '#F59E0B', padding: '1rem', zIndex: 1, backgroundColor: 'rgba(15,23,42,0.9)' }}>
