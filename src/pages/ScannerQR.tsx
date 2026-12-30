@@ -202,48 +202,49 @@ export const ScannerQR: React.FC = () => {
               position: 'absolute', 
               top: '50%', left: '50%', 
               transform: 'translate(-50%, -50%)',
-              width: '70%', height: '70%',
-              maxWidth: '280px', maxHeight: '280px',
-              border: '3px solid #6366F1', 
-              borderRadius: '12px', 
-              boxShadow: '0 0 0 9999px rgba(15,23,42,0.85)', 
+              width: '75%', height: '75%',
+              maxWidth: '300px', maxHeight: '300px',
+              border: '4px solid #4F46E5', 
+              borderRadius: '8px', 
+              boxShadow: '0 0 0 9999px rgba(15,23,42,0.9), 0 0 32px rgba(79,70,229,0.4)', 
               pointerEvents: 'none',
               backgroundColor: 'transparent'
             }}>
-              {/* QR Code style corner brackets - all 4 corners */}
-              <div style={{ position: 'absolute', top: -4, left: -4, width: 28, height: 28, borderTop: '4px solid #6366F1', borderLeft: '4px solid #6366F1', borderTopLeftRadius: 8 }} />
-              <div style={{ position: 'absolute', top: -4, right: -4, width: 28, height: 28, borderTop: '4px solid #6366F1', borderRight: '4px solid #6366F1', borderTopRightRadius: 8 }} />
-              <div style={{ position: 'absolute', bottom: -4, left: -4, width: 28, height: 28, borderBottom: '4px solid #6366F1', borderLeft: '4px solid #6366F1', borderBottomLeftRadius: 8 }} />
-              <div style={{ position: 'absolute', bottom: -4, right: -4, width: 28, height: 28, borderBottom: '4px solid #6366F1', borderRight: '4px solid #6366F1', borderBottomRightRadius: 8 }} />
+              {/* QR Code style corner brackets - all 4 corners (larger, more visible) */}
+              <div style={{ position: 'absolute', top: -6, left: -6, width: 36, height: 36, borderTop: '5px solid #4F46E5', borderLeft: '5px solid #4F46E5', borderTopLeftRadius: 6 }} />
+              <div style={{ position: 'absolute', top: -6, right: -6, width: 36, height: 36, borderTop: '5px solid #4F46E5', borderRight: '5px solid #4F46E5', borderTopRightRadius: 6 }} />
+              <div style={{ position: 'absolute', bottom: -6, left: -6, width: 36, height: 36, borderBottom: '5px solid #4F46E5', borderLeft: '5px solid #4F46E5', borderBottomLeftRadius: 6 }} />
+              <div style={{ position: 'absolute', bottom: -6, right: -6, width: 36, height: 36, borderBottom: '5px solid #4F46E5', borderRight: '5px solid #4F46E5', borderBottomRightRadius: 6 }} />
               
-              {/* Inner corner markers - QR code style */}
-              <div style={{ position: 'absolute', top: 8, left: 8, width: 16, height: 16, border: '2px solid #6366F1', borderRadius: 2 }} />
-              <div style={{ position: 'absolute', top: 8, right: 8, width: 16, height: 16, border: '2px solid #6366F1', borderRadius: 2 }} />
-              <div style={{ position: 'absolute', bottom: 8, left: 8, width: 16, height: 16, border: '2px solid #6366F1', borderRadius: 2 }} />
-              <div style={{ position: 'absolute', bottom: 8, right: 8, width: 16, height: 16, border: '2px solid #6366F1', borderRadius: 2 }} />
+              {/* Inner corner markers - QR code style (positioned at QR finder pattern locations) */}
+              <div style={{ position: 'absolute', top: 12, left: 12, width: 24, height: 24, border: '3px solid #4F46E5', borderRadius: 3, backgroundColor: 'rgba(79,70,229,0.1)' }} />
+              <div style={{ position: 'absolute', top: 12, right: 12, width: 24, height: 24, border: '3px solid #4F46E5', borderRadius: 3, backgroundColor: 'rgba(79,70,229,0.1)' }} />
+              <div style={{ position: 'absolute', bottom: 12, left: 12, width: 24, height: 24, border: '3px solid #4F46E5', borderRadius: 3, backgroundColor: 'rgba(79,70,229,0.1)' }} />
+              <div style={{ position: 'absolute', bottom: 12, right: 12, width: 24, height: 24, border: '3px solid #4F46E5', borderRadius: 3, backgroundColor: 'rgba(79,70,229,0.1)' }} />
               
               {/* Animated scanning line - vertical through the square */}
               <div style={{ 
                 position: 'absolute', 
-                top: '5%', left: '10%', right: '10%', 
+                top: '8%', left: '15%', right: '15%', 
                 height: '4px', 
-                background: 'linear-gradient(90deg, transparent, #6366F1, #6366F1, transparent)', 
+                background: 'linear-gradient(90deg, transparent, #4F46E5, #4F46E5, transparent)', 
                 borderRadius: '2px', 
-                boxShadow: '0 0 16px #6366F1, 0 0 32px #6366F1',
-                animation: 'scanLine 2.5s ease-in-out infinite' 
+                boxShadow: '0 0 20px #4F46E5, 0 0 40px #4F46E5',
+                animation: 'scanLine 2s ease-in-out infinite' 
               }} />
               
               {/* Center alignment guide text */}
               <div style={{ 
                 position: 'absolute', 
-                bottom: '-30px', left: '50%', 
+                bottom: '-36px', left: '50%', 
                 transform: 'translateX(-50%)',
-                fontSize: '0.65rem', 
-                color: '#6366F1', 
-                fontWeight: 700,
+                fontSize: '0.7rem', 
+                color: '#4F46E5', 
+                fontWeight: 800,
                 letterSpacing: '0.1em',
                 textTransform: 'uppercase',
-                whiteSpace: 'nowrap'
+                whiteSpace: 'nowrap',
+                textShadow: '0 1px 2px rgba(0,0,0,0.5)'
               }}>
                 ALINHAR CÓDIGO QR
               </div>
@@ -264,8 +265,8 @@ export const ScannerQR: React.FC = () => {
               </div>
             )}
 
-            {/* Detected artwork overlay - shows immediately when QR detected */}
-            {pontoDetetado && cameraAtiva && !usandoFallback && (
+            {/* Detected artwork overlay - shows immediately when QR detected (any mode) */}
+            {pontoDetetado && cameraAtiva && (
               <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '1rem', padding: '1.5rem', zIndex: 10, backgroundColor: 'rgba(15,23,42,0.95)', animation: 'slideUp 0.4s ease-out' }}>
                 <div style={{ width: '70px', height: '70px', borderRadius: '16px', backgroundColor: '#4F46E5', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FFFFFF', boxShadow: '0 8px 24px rgba(79,70,229,0.4)' }}>
                   <Image size={32} />
