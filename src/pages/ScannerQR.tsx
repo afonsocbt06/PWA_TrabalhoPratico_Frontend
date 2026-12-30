@@ -112,7 +112,8 @@ export const ScannerQR: React.FC = () => {
   const iniciarFallback = async () => {
     if (scannerRef.current) return;
     
-    // Pequeno delay para garantir que o elemento DOM está pronto
+    // Torna o elemento visível ANTES de iniciar o scanner
+    setUsandoFallback(true);
     await new Promise(resolve => setTimeout(resolve, 100));
     
     try {
@@ -126,12 +127,12 @@ export const ScannerQR: React.FC = () => {
         () => {}
       );
       
-      setUsandoFallback(true);
       setCameraAtiva(true);
       console.log('Fallback scanner started successfully');
     } catch (err) {
       console.error('Fallback scanner error:', err);
       setCameraAtiva(false);
+      setUsandoFallback(false);
     }
   };
 
