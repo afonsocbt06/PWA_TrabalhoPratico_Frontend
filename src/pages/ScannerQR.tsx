@@ -21,15 +21,7 @@ export const ScannerQR: React.FC = () => {
   const [usandoFallback, setUsandoFallback] = useState(false);
   const [codigoManual, setCodigoManual] = useState('');
   const [pontoDetetado, setPontoDetetado] = useState<PontoResumo | null>(null);
-  const [pontosPublicados, setPontosPublicados] = useState<PontoResumo[]>([]);
   const [erro, setErro] = useState<string | null>(null);
-
-  useEffect(() => {
-    api.get('/pontos', { params: { limit: 6 } }).then((res) => {
-      const lista = res.data.dados || [];
-      setPontosPublicados(lista);
-    });
-  }, []);
 
   const hasBarcodeDetector = 'BarcodeDetector' in window;
 
@@ -310,31 +302,7 @@ export const ScannerQR: React.FC = () => {
           </form>
         </div>
 
-        {/* Quick QR Codes */}
-        {pontosPublicados.length > 0 && (
-          <div style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: '12px', padding: '1rem', boxShadow: 'var(--card-shadow)' }}>
-            <p style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '0.5rem', textTransform: 'uppercase' }}>Códigos rápidos</p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
-              {pontosPublicados.slice(0, 5).map((p) => (
-                <button key={p._id} onClick={() => procurarPorCodigo(p.codigoQR)} style={{ padding: '0.35rem 0.65rem', borderRadius: '6px', backgroundColor: 'var(--bg-input)', border: '1px solid var(--border-color)', color: 'var(--text-secondary)', fontSize: '0.7rem', fontWeight: 600 }}>{p.codigoQR}</button>
-              ))}
-            </div>
-          </div>
-        )}
-
         {erro && <p style={{ color: '#EF4444', fontSize: '0.85rem', textAlign: 'center', padding: '0.5rem' }}>{erro}</p>}
-
-        {/* Quick QR Codes */}
-        {pontosPublicados.length > 0 && (
-          <div style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: '12px', padding: '1rem', boxShadow: 'var(--card-shadow)' }}>
-            <p style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '0.5rem', textTransform: 'uppercase' }}>Códigos rápidos</p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
-              {pontosPublicados.slice(0, 5).map((p) => (
-                <button key={p._id} onClick={() => procurarPorCodigo(p.codigoQR)} style={{ padding: '0.35rem 0.65rem', borderRadius: '6px', backgroundColor: 'var(--bg-input)', border: '1px solid var(--border-color)', color: 'var(--text-secondary)', fontSize: '0.7rem', fontWeight: 600 }}>{p.codigoQR}</button>
-              ))}
-            </div>
-          </div>
-        )}
       </main>
 
       <style>{`
