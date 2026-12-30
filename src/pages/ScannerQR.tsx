@@ -36,12 +36,30 @@ export const ScannerQR: React.FC = () => {
 
     const iniciarCamara = async () => {
       try {
-        if (!navigator.mediaDevices?.getUserMedia) return;
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        if (!navigator.mediaDevices?.getUserMedia) {
+          setCameraAtiva(false);
+          return;
+        }
+
+        // Request camera with proper constraints
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: 'environment' },
+            width: { ideal: 1280 },
+            height: { ideal: 720 },
+          },
+        });
+
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
+          // Force play the video
+          try {
+            await videoRef.current.play();
+          } catch (playErr) {
+            console.warn('Auto-play prevented:', playErr);
+            // User interaction might be needed
+          }
         }
-        // Câmara ativa para TODOS os browsers que suportam getUserMedia
         setCameraAtiva(true);
 
         if (hasBarcodeDetector) {
@@ -61,8 +79,8 @@ export const ScannerQR: React.FC = () => {
             }
           }, 700);
         }
-        // Safari e outros sem BarcodeDetector: câmara ativa mas sem detecção automática
-      } catch {
+      } catch (err) {
+        console.error('Camera error:', err);
         setCameraAtiva(false);
       }
     };
@@ -112,7 +130,7 @@ export const ScannerQR: React.FC = () => {
         {/* Scanner Area */}
         <div style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: '16px', overflow: 'hidden', boxShadow: 'var(--card-shadow)' }}>
           <div style={{ position: 'relative', aspectRatio: '1 / 1', backgroundColor: '#0F172A', overflow: 'hidden' }}>
-            <video ref={videoRef} autoPlay playsInline muted style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: cameraAtiva ? 1 : 0 }} />
+            <video ref={videoRef} autoPlay playsInline muted style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: cameraAtiva ? 1 : 0 }} onError={(e) => { console.error('Video error:', e); setCameraAtiva(false); }} />
             
             {/* Scan frame overlay */}
             <div style={{ position: 'absolute', inset: '1.5rem', border: '2px solid #6366F1', borderRadius: '12px', boxShadow: '0 0 0 9999px rgba(15,23,42,0.6)', pointerEvents: 'none' }}>
@@ -124,9 +142,17 @@ export const ScannerQR: React.FC = () => {
             </div>
 
             {!cameraAtiva && (
-              <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.75rem', color: '#94A3B8', padding: '1rem', zIndex: 1 }}>
-                <div style={{ width: '60px', height: '60px', borderRadius: '50%', backgroundColor: 'rgba(99,102,241,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#6366F1' }}><Image size={28} /></div>
-                <span style={{ fontSize: '0.9rem', textAlign: 'center', maxWidth: '240px' }}>Aponte a câmara para um código QR ou insira o código abaixo</span>
+              <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.75rem', color: '#EF4444', padding: '1rem', zIndex: 1, textAlign: 'center' }}>
+                <div style={{ width: '60px', height: '60px', borderRadius: '50%', backgroundColor: 'rgba(239,68,68,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#EF4444' }}><Image size={28} /></div>
+                <strong style={{ fontSize: '0.95rem', display: 'block', marginBottom: '0.5rem' }}>Câmara não disponível</strong>
+                <span style={{ fontSize: '0.85rem', display: 'block', marginBottom: '1rem', maxWidth: '280px' }}>
+                  {window.location.protocol !== 'https:' && window.location.hostname !== 'localhost'
+                    ? 'A câmara requer HTTPS. Aceda por localhost ou use entrada manual.'
+                    : 'Permita o acesso à câmara nas definições do navegador.'}
+                </span>
+                <button onClick={() => window.location.reload()} style={{ marginTop: '0.75rem', padding: '0.6rem 1.2rem', borderRadius: '8px', backgroundColor: '#4F46E5', color: '#FFFFFF', fontWeight: 700, fontSize: '0.9rem' }}>
+                  Tentar novamente
+                </button>
               </div>
             )}
 
