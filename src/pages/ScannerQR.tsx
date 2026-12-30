@@ -193,7 +193,7 @@ export const ScannerQR: React.FC = () => {
       <main style={{ maxWidth: '480px', margin: '0 auto', padding: '1.5rem 1rem', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
         {/* Scanner Area */}
         <div style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: '16px', overflow: 'hidden', boxShadow: 'var(--card-shadow)' }}>
-          <div style={{ position: 'relative', aspectRatio: '1 / 1', backgroundColor: '#0F172A', overflow: 'hidden' }}>
+          <div style={{ position: 'relative', aspectRatio: '4 / 3', backgroundColor: '#0F172A', overflow: 'hidden' }}>
             <video 
               ref={videoRef} 
               id="qr-reader-video"
@@ -205,13 +205,16 @@ export const ScannerQR: React.FC = () => {
             />
             <div id="qr-reader-fallback" style={{ width: '100%', height: '100%', display: usandoFallback ? 'block' : 'none' }} />
             
-            {/* Scan frame overlay */}
-            <div style={{ position: 'absolute', inset: '1.5rem', border: '2px solid #6366F1', borderRadius: '12px', boxShadow: '0 0 0 9999px rgba(15,23,42,0.6)', pointerEvents: 'none' }}>
-              <div style={{ position: 'absolute', top: -8, left: -8, width: 24, height: 24, borderTop: '3px solid #6366F1', borderLeft: '3px solid #6366F1' }} />
-              <div style={{ position: 'absolute', top: -8, right: -8, width: 24, height: 24, borderTop: '3px solid #6366F1', borderRight: '3px solid #6366F1' }} />
-              <div style={{ position: 'absolute', bottom: -8, left: -8, width: 24, height: 24, borderBottom: '3px solid #6366F1', borderLeft: '3px solid #6366F1' }} />
-              <div style={{ position: 'absolute', bottom: -8, right: -8, width: 24, height: 24, borderBottom: '3px solid #6366F1', borderRight: '3px solid #6366F1' }} />
-              <div style={{ position: 'absolute', top: '50%', left: 0, right: 0, height: '2px', backgroundColor: '#818CF8', boxShadow: '0 0 8px #6366F1' }} />
+            {/* Scan frame overlay - better proportions */}
+            <div style={{ position: 'absolute', inset: '2rem', border: '3px solid #6366F1', borderRadius: '16px', boxShadow: '0 0 0 9999px rgba(15,23,42,0.7)', pointerEvents: 'none' }}>
+              {/* Corner brackets */}
+              <div style={{ position: 'absolute', top: -10, left: -10, width: 30, height: 30, borderTop: '4px solid #6366F1', borderLeft: '4px solid #6366F1', borderTopLeftRadius: 12 }} />
+              <div style={{ position: 'absolute', top: -10, right: -10, width: 30, height: 30, borderTop: '4px solid #6366F1', borderRight: '4px solid #6366F1', borderTopRightRadius: 12 }} />
+              <div style={{ position: 'absolute', bottom: -10, left: -10, width: 30, height: 30, borderBottom: '4px solid #6366F1', borderLeft: '4px solid #6366F1', borderBottomLeftRadius: 12 }} />
+              <div style={{ position: 'absolute', bottom: -10, right: -10, width: 30, height: 30, borderBottom: '4px solid #6366F1', borderRight: '4px solid #6366F1', borderBottomRightRadius: 12 }} />
+              
+              {/* Animated scanning line */}
+              <div style={{ position: 'absolute', top: '10%', left: '15%', right: '15%', height: '3px', background: 'linear-gradient(90deg, transparent, #6366F1, transparent)', borderRadius: '2px', boxShadow: '0 0 12px #6366F1', animation: 'scanLine 2s ease-in-out infinite' }} />
             </div>
 
             {!cameraAtiva && (
@@ -225,6 +228,62 @@ export const ScannerQR: React.FC = () => {
                 </span>
                 <button onClick={() => window.location.reload()} style={{ marginTop: '0.75rem', padding: '0.6rem 1.2rem', borderRadius: '8px', backgroundColor: '#4F46E5', color: '#FFFFFF', fontWeight: 700, fontSize: '0.9rem' }}>
                   Tentar novamente
+                </button>
+              </div>
+            )}
+
+            {/* Detected artwork overlay - shows immediately when QR detected */}
+            {pontoDetetado && cameraAtiva && !usandoFallback && (
+              <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '1rem', padding: '1.5rem', zIndex: 10, backgroundColor: 'rgba(15,23,42,0.95)', animation: 'slideUp 0.4s ease-out' }}>
+                <div style={{ width: '70px', height: '70px', borderRadius: '16px', backgroundColor: '#4F46E5', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FFFFFF', boxShadow: '0 8px 24px rgba(79,70,229,0.4)' }}>
+                  <Image size={32} />
+                </div>
+                <div style={{ textAlign: 'center', maxWidth: '320px' }}>
+                  <span style={{ display: 'block', fontSize: '0.7rem', fontWeight: 800, color: '#4F46E5', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.3rem' }}>
+                    Obra Encontrada
+                  </span>
+                  <h2 style={{ fontSize: '1.3rem', fontWeight: 800, color: '#FFFFFF', marginBottom: '0.4rem', lineHeight: 1.2 }}>
+                    {pontoDetetado.titulo}
+                  </h2>
+                  <p style={{ fontSize: '0.9rem', color: '#94A3B8', marginBottom: '0.3rem' }}>
+                    {pontoDetetado.autor}
+                  </p>
+                  <p style={{ fontSize: '0.75rem', color: '#6366F1', fontWeight: 600 }}>
+                    {pontoDetetado.sala?.nome || 'Museu'}
+                  </p>
+                </div>
+                <button 
+                  onClick={() => navigate(`/obra/${pontoDetetado.codigoQR}`)}
+                  style={{ 
+                    marginTop: '0.5rem',
+                    padding: '1rem 2rem', 
+                    borderRadius: '12px', 
+                    background: 'linear-gradient(135deg, #4F46E5, #7C3AED)', 
+                    color: '#FFFFFF', 
+                    fontWeight: 800, 
+                    fontSize: '1rem',
+                    boxShadow: '0 8px 24px rgba(79,70,229,0.4)',
+                    border: 'none',
+                    minWidth: '240px'
+                  }}
+                >
+                  Abrir Obra
+                  <ArrowRight size={20} style={{ marginLeft: '0.5rem' }} />
+                </button>
+                <button 
+                  onClick={() => setPontoDetetado(null)}
+                  style={{ 
+                    marginTop: '0.75rem',
+                    padding: '0.5rem 1rem', 
+                    borderRadius: '8px', 
+                    backgroundColor: 'transparent',
+                    color: '#94A3B8', 
+                    fontWeight: 600, 
+                    fontSize: '0.85rem',
+                    border: '1px solid #334155'
+                  }}
+                >
+                  Continuar a ler
                 </button>
               </div>
             )}
@@ -265,25 +324,27 @@ export const ScannerQR: React.FC = () => {
 
         {erro && <p style={{ color: '#EF4444', fontSize: '0.85rem', textAlign: 'center', padding: '0.5rem' }}>{erro}</p>}
 
-        {/* Result Card */}
-        {pontoDetetado && (
-          <div style={{ backgroundColor: 'var(--bg-card)', border: '2px solid #4F46E5', borderRadius: '16px', padding: '1.25rem', boxShadow: 'var(--card-shadow)', animation: 'slideDown 0.3s ease-out' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.75rem' }}>
-              <div style={{ width: '44px', height: '44px', borderRadius: '10px', backgroundColor: '#4F46E5', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FFFFFF' }}><Image size={22} /></div>
-              <div style={{ flex: 1 }}>
-                <span style={{ display: 'block', fontSize: '0.65rem', fontWeight: 800, color: '#4F46E5', textTransform: 'uppercase' }}>QR: {pontoDetetado.codigoQR}</span>
-                <h2 style={{ fontSize: '1.1rem', fontWeight: 800, color: 'var(--text-primary)', marginTop: '0.2rem' }}>{pontoDetetado.titulo}</h2>
-              </div>
+        {/* Quick QR Codes */}
+        {pontosPublicados.length > 0 && (
+          <div style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: '12px', padding: '1rem', boxShadow: 'var(--card-shadow)' }}>
+            <p style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '0.5rem', textTransform: 'uppercase' }}>Códigos rápidos</p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
+              {pontosPublicados.slice(0, 5).map((p) => (
+                <button key={p._id} onClick={() => procurarPorCodigo(p.codigoQR)} style={{ padding: '0.35rem 0.65rem', borderRadius: '6px', backgroundColor: 'var(--bg-input)', border: '1px solid var(--border-color)', color: 'var(--text-secondary)', fontSize: '0.7rem', fontWeight: 600 }}>{p.codigoQR}</button>
+              ))}
             </div>
-            <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '1rem' }}>{pontoDetetado.sala?.nome || 'Museu'} • {pontoDetetado.autor}</p>
-            <button onClick={() => navigate(`/obra/${pontoDetetado.codigoQR}`)} style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', backgroundColor: '#4F46E5', color: '#FFFFFF', padding: '0.85rem', borderRadius: '10px', fontSize: '0.95rem', fontWeight: 700 }}><span>Abrir Guia</span><ArrowRight size={18} /></button>
           </div>
         )}
       </main>
 
       <style>{`
-        @keyframes slideDown {
-          from { opacity: 0; transform: translateY(-10px); }
+        @keyframes scanLine {
+          0% { top: 10%; opacity: 0.3; }
+          50% { top: 80%; opacity: 1; }
+          100% { top: 10%; opacity: 0.3; }
+        }
+        @keyframes slideUp {
+          from { opacity: 0; transform: translateY(20px); }
           to { opacity: 1; transform: translateY(0); }
         }
       `}</style>
