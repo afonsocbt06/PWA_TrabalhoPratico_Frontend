@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { api, API_URL, resolveMediaUrl } from '../../services/api';
+import { api, resolveMediaUrl } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { BackofficeLayout } from '../../components/BackofficeLayout';
 import { Plus, Trash2, Edit3, QrCode, Upload, ArrowUp, ArrowDown, Download, Smartphone } from 'lucide-react';
@@ -190,17 +190,20 @@ export const BackofficeConteudos: React.FC = () => {
   };
 
   const descarregarQr = async (ponto: Ponto, formato: 'svg' | 'png') => {
-    const token = localStorage.getItem('museu_token');
-    const res = await fetch(`${API_URL}/pontos/${ponto._id}/qrcode?formato=${formato}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    const blob = await res.blob();
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${ponto.codigoQR}.${formato}`;
-    a.click();
-    URL.revokeObjectURL(url);
+    try {
+      const res = await api.get(`/pontos/${ponto._id}/qrcode`, {
+        params: { formato },
+        responseType: 'blob',
+      });
+      const url = URL.createObjectURL(res.data);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${ponto.codigoQR}.${formato}`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err: any) {
+      alert(err.response?.data?.mensagem || 'Erro ao descarregar QR Code');
+    }
   };
 
   const selecionarPontoLayout = (id: string) => {

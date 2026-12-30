@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { api } from '../services/api';
+import { api, API_URL } from '../services/api';
 import { Eye, EyeOff, QrCode } from 'lucide-react';
 
 export const Login: React.FC = () => {
@@ -287,24 +287,52 @@ export const Login: React.FC = () => {
               }}
               style={{ textAlign: 'center', padding: '0.5rem 0' }}
             >
-              <div
-                style={{
-                  width: '120px',
-                  height: '120px',
-                  margin: '0 auto 1rem auto',
-                  backgroundColor: '#F8FAFC',
-                  border: '1px solid #E2E8F0',
-                  borderRadius: '12px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#0F172A',
-                }}
-              >
-                <QrCode size={76} />
-              </div>
+              {qrTokenInput ? (
+                <>
+                  <div
+                    style={{
+                      width: '170px',
+                      height: '170px',
+                      margin: '0 auto 1rem auto',
+                      backgroundColor: '#FFFFFF',
+                      border: '1px solid #E2E8F0',
+                      borderRadius: '12px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      padding: '8px',
+                    }}
+                  >
+                    <img
+                      src={`${API_URL.replace('/api', '')}/auth/qr-login/image?token=${qrTokenInput}&formato=png`}
+                      alt="QR Login"
+                      style={{ width: '150px', height: '150px' }}
+                    />
+                  </div>
+                  <p style={{ fontSize: '0.75rem', color: '#64748B', marginBottom: '0.75rem', fontFamily: 'monospace', wordBreak: 'break-all' }}>
+                    Token: {qrTokenInput}
+                  </p>
+                </>
+              ) : (
+                <div
+                  style={{
+                    width: '120px',
+                    height: '120px',
+                    margin: '0 auto 1rem auto',
+                    backgroundColor: '#F8FAFC',
+                    border: '1px solid #E2E8F0',
+                    borderRadius: '12px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: '#0F172A',
+                  }}
+                >
+                  <QrCode size={76} />
+                </div>
+              )}
               <p style={{ fontSize: '0.8rem', color: '#64748B', marginBottom: '0.9rem' }}>
-                Leia o QR gerado no seu perfil já autenticado ou cole o token de emparelhamento:
+                {qrTokenInput ? 'Aponte a câmara do outro dispositivo para o QR Code acima.' : 'Leia o QR gerado no seu perfil já autenticado ou cole o token de emparelhamento:'}
               </p>
               <input
                 type="text"

@@ -28,6 +28,9 @@ export const ScannerQR: React.FC = () => {
     });
   }, []);
 
+  const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+  const hasBarcodeDetector = 'BarcodeDetector' in window;
+
   useEffect(() => {
     let stream: MediaStream | null = null;
     let scanTimer: any = null;
@@ -41,7 +44,7 @@ export const ScannerQR: React.FC = () => {
           setCameraAtiva(true);
         }
 
-        if ('BarcodeDetector' in window) {
+        if (hasBarcodeDetector) {
           const detector = new (window as any).BarcodeDetector({ formats: ['qr_code'] });
           scanTimer = setInterval(async () => {
             if (!videoRef.current || videoRef.current.readyState !== 4) return;
@@ -57,6 +60,9 @@ export const ScannerQR: React.FC = () => {
               // ignore frame errors
             }
           }, 700);
+        } else if (isSafari) {
+          // Safari doesn't support BarcodeDetector - show message
+          setCameraAtiva(true);
         }
       } catch {
         setCameraAtiva(false);
@@ -123,6 +129,16 @@ export const ScannerQR: React.FC = () => {
               <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.75rem', color: '#94A3B8', padding: '1rem', zIndex: 1 }}>
                 <div style={{ width: '60px', height: '60px', borderRadius: '50%', backgroundColor: 'rgba(99,102,241,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#6366F1' }}><Image size={28} /></div>
                 <span style={{ fontSize: '0.9rem', textAlign: 'center', maxWidth: '240px' }}>Aponte a câmara para um código QR ou insira o código abaixo</span>
+              </div>
+            )}
+
+            {cameraAtiva && !hasBarcodeDetector && (
+              <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.75rem', color: '#F59E0B', padding: '1rem', zIndex: 1, backgroundColor: 'rgba(15,23,42,0.9)' }}>
+                <div style={{ width: '60px', height: '60px', borderRadius: '50%', backgroundColor: 'rgba(245,158,11,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#F59E0B' }}><Image size={28} /></div>
+                <div style={{ textAlign: 'center', maxWidth: '280px' }}>
+                  <strong style={{ fontSize: '0.95rem', display: 'block', marginBottom: '0.5rem' }}>Leitura automática indisponível</strong>
+                  <span style={{ fontSize: '0.85rem' }}>O seu navegador não suporta leitura de QR Code automática. Use a entrada manual abaixo ou os códigos rápidos.</span>
+                </div>
               </div>
             )}
           </div>
