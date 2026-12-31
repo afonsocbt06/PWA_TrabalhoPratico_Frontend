@@ -62,16 +62,16 @@ export const Percursos: React.FC = () => {
     setModoTour(percursoAtual._id);
     setEtapaAtual(0);
     if (pontos.length > 0) {
-      navigate(buildTourUrl(pontos[0].codigoQR, 0));
+      window.location.href = buildTourUrl(pontos[0].codigoQR, 0);
     }
   };
 
   // Avançar para próxima
-  const avancar = async () => {
+  const avancar = () => {
     if (etapaAtual < pontos.length - 1) {
       setEtapaAtual(prev => prev + 1);
       const nextPonto = pontos[etapaAtual + 1];
-      navigate(buildTourUrl(nextPonto.codigoQR, etapaAtual + 1));
+      window.location.href = buildTourUrl(nextPonto.codigoQR, etapaAtual + 1);
     }
   };
 
@@ -80,7 +80,7 @@ export const Percursos: React.FC = () => {
     if (etapaAtual > 0) {
       setEtapaAtual(prev => prev - 1);
       const prevPonto = pontos[etapaAtual - 1];
-      navigate(buildTourUrl(prevPonto.codigoQR, etapaAtual - 1));
+      window.location.href = buildTourUrl(prevPonto.codigoQR, etapaAtual - 1);
     }
   };
 
@@ -103,7 +103,7 @@ export const Percursos: React.FC = () => {
           setTimeout(() => {
             setEtapaAtual(prev => prev + 1);
             const nextPonto = pontos[etapaAtual + 1];
-            navigate(buildTourUrl(nextPonto.codigoQR, etapaAtual + 1));
+            window.location.href = buildTourUrl(nextPonto.codigoQR, etapaAtual + 1);
           }, 500);
         }
       }

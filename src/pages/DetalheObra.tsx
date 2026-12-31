@@ -489,7 +489,7 @@ export const DetalheObra: React.FC = () => {
               onClick={() => {
                 const params = new URLSearchParams(window.location.search);
                 params.set('etapa', String(Math.max(0, tourEtapaNum - 1)));
-                navigate(`/obra/${id}?${params.toString()}`);
+                window.location.href = `/obra/${id}?${params.toString()}`;
               }} 
               disabled={tourEtapaNum === 0} 
               style={{ 
@@ -523,7 +523,7 @@ export const DetalheObra: React.FC = () => {
               onClick={() => {
                 const params = new URLSearchParams(window.location.search);
                 params.set('etapa', String(Math.min(tourTotalNum - 1, tourEtapaNum + 1)));
-                navigate(`/obra/${id}?${params.toString()}`);
+                window.location.href = `/obra/${id}?${params.toString()}`;
               }} 
               disabled={tourEtapaNum >= tourTotalNum - 1} 
               style={{ 
@@ -547,7 +547,7 @@ export const DetalheObra: React.FC = () => {
                 params.delete('tour');
                 params.delete('etapa');
                 params.delete('total');
-                navigate(`/obra/${id}${params.toString() ? '?' + params.toString() : ''}`);
+                window.location.href = `/obra/${id}${params.toString() ? '?' + params.toString() : ''}`;
               }} 
               style={{ 
                 padding: '0.5rem 1rem', 
