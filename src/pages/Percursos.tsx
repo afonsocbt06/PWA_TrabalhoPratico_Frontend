@@ -1,8 +1,8 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 import { useVisitor } from '../context/VisitorContext';
-import { Award, Check, ChevronRight, Clock, Compass, MapPin, Target, Star, ArrowRight } from 'lucide-react';
+import { Award, Check, ChevronRight, Clock, Compass, MapPin, Target, Star, ArrowRight, ArrowLeft, Play, Pause, X } from 'lucide-react';
 
 interface Percurso {
   _id: string;
@@ -20,10 +20,12 @@ interface Percurso {
 
 export const Percursos: React.FC = () => {
   const navigate = useNavigate();
-  const { resumo, perfilVisitante } = useVisitor();
+  const { resumo, perfilVisitante, recarregarResumo } = useVisitor();
   const [percursos, setPercursos] = useState<Percurso[]>([]);
   const [percursoAtivo, setPercursoAtivo] = useState<string>('');
   const [loading, setLoading] = useState(true);
+  const [modoTour, setModoTour] = useState<string | null>(null);
+  const [etapaAtual, setEtapaAtual] = useState(0);
 
   useEffect(() => {
     api
@@ -40,22 +42,103 @@ export const Percursos: React.FC = () => {
   const selecionado = percursos.find((p) => p._id === percursoAtivo);
   const progAtual = resumo?.progressoPercursos?.find((p) => p.percursoId === percursoAtivo);
 
-  // Find next unvisited artwork in the active percurso
-  const proximaObra = useMemo(() => {
-    if (!selecionado) return null;
-    const visitados = visitadosSet;
-    for (let i = 0; i < selecionado.pontos.length; i++) {
-      if (!visitados.has(selecionado.pontos[i]._id)) {
-        return { ponto: selecionado.pontos[i], index: i };
-      }
+  const percursoAtual = selecionado;
+  const pontos = percursoAtual?.pontos || [];
+
+  // Estado do tour
+  const emTour = modoTour === percursoAtual?._id;
+  const totalVisitados = pontos.filter(p => visitadosSet.has(p._id)).length;
+  const tourCompleto = emTour && pontos.length > 0 && pontos.every(p => visitadosSet.has(p._id));
+
+  // Iniciar tour
+  const iniciarTour = () => {
+    if (!percursoAtual) return;
+    setModoTour(percursoAtual._id);
+    setEtapaAtual(0);
+    if (pontos.length > 0) {
+      navigate(`/obra/${pontos[0].codigoQR}`);
     }
-    return null; // All visited
-  }, [selecionado, visitadosSet]);
+  };
 
+  // Avançar para próxima
+  const avancar = async () => {
+    if (etapaAtual < pontos.length - 1) {
+      setEtapaAtual(prev => prev + 1);
+      const nextPonto = pontos[etapaAtual + 1];
+      navigate(`/obra/${nextPonto.codigoQR}`);
+    }
+  };
 
+  // Voltar anterior
+  const voltar = () => {
+    if (etapaAtual > 0) {
+      setEtapaAtual(prev => prev - 1);
+      const prevPonto = pontos[etapaAtual - 1];
+      navigate(`/obra/${prevPonto.codigoQR}`);
+    }
+  };
+
+  // Sair do tour
+  const sairTour = () => {
+    setModoTour(null);
+    setEtapaAtual(0);
+  };
+
+  // Quando volta da página da obra, verifica se foi marcado como visitado
+  useEffect(() => {
+    if (!emTour) return;
+    const checkVisitado = async () => {
+      await recarregarResumo();
+      const novosVisitados = new Set(resumo?.pontosVisitados?.map((p) => p.pontoId) || []);
+      const pontoAtual = pontos[etapaAtual];
+      if (pontoAtual && novosVisitados.has(pontoAtual._id)) {
+        // Foi marcado como visitado, avança automaticamente se não for o último
+        if (etapaAtual < pontos.length - 1) {
+          setTimeout(() => {
+            setEtapaAtual(prev => prev + 1);
+            const nextPonto = pontos[etapaAtual + 1];
+            navigate(`/obra/${nextPonto.codigoQR}`);
+          }, 500);
+        }
+      }
+    };
+    checkVisitado();
+  }, [emTour, etapaAtual, resumo?.pontosVisitados?.length]);
+
+  if (loading) {
+    return <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-secondary)' }}>A carregar percursos...</div>;
+  }
 
   return (
     <div style={{ maxWidth: '880px', margin: '0 auto', padding: '1.25rem 1rem' }}>
+      {/* Header do Tour */}
+      {emTour && (
+        <div style={{ marginBottom: '1rem', padding: '1rem', backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+            <button onClick={sairTour} style={{ padding: '0.5rem', borderRadius: '8px', backgroundColor: 'var(--bg-input)', color: 'var(--text-secondary)' }}>
+              <X size={20} />
+            </button>
+            <div>
+              <div style={{ fontSize: '1.1rem', fontWeight: 800, color: 'var(--text-primary)' }}>{percursoAtual?.nome}</div>
+              <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                Etapa {etapaAtual + 1} de {pontos.length} • {totalVisitados} de {pontos.length} visitadas
+              </div>
+            </div>
+          </div>
+          <div style={{ display: 'flex', gap: '0.5rem' }}>
+            <button onClick={voltar} disabled={etapaAtual === 0} style={{ padding: '0.6rem 1rem', borderRadius: '8px', backgroundColor: etapaAtual === 0 ? 'var(--bg-input)' : '#4F46E5', color: etapaAtual === 0 ? 'var(--text-secondary)' : '#FFFFFF', fontWeight: 700, fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.4rem', border: 'none' }}>
+              <ArrowLeft size={18} /> Anterior
+            </button>
+            <div style={{ padding: '0.6rem 1rem', borderRadius: '8px', backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)', fontWeight: 700, fontSize: '0.85rem' }}>
+              {etapaAtual + 1} / {pontos.length}
+            </div>
+            <button onClick={avancar} disabled={etapaAtual >= pontos.length - 1} style={{ padding: '0.6rem 1rem', borderRadius: '8px', backgroundColor: etapaAtual >= pontos.length - 1 ? 'var(--bg-input)' : '#10B981', color: etapaAtual >= pontos.length - 1 ? 'var(--text-secondary)' : '#FFFFFF', fontWeight: 700, fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.4rem', border: 'none' }}>
+              Próxima <ArrowRight size={18} />
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Resumo Gamificado da Sessão */}
       <div
         style={{
@@ -132,22 +215,26 @@ export const Percursos: React.FC = () => {
       <div style={{ display: 'flex', gap: '0.75rem', overflowX: 'auto', marginBottom: '1.5rem', paddingBottom: '0.25rem' }}>
         {percursos.map((p) => {
           const ativo = p._id === percursoAtivo;
+          const emTourEste = modoTour === p._id;
           return (
             <button
               key={p._id}
-              onClick={() => setPercursoAtivo(p._id)}
+              onClick={() => { setPercursoAtivo(p._id); setModoTour(null); }}
               style={{
                 padding: '0.75rem 1rem',
                 borderRadius: '10px',
-                border: ativo ? '2px solid #4F46E5' : '1px solid var(--border-color)',
-                backgroundColor: ativo ? 'var(--accent-light)' : 'var(--bg-card)',
+                border: ativo ? '2px solid #4F46E5' : emTourEste ? '2px solid #10B981' : '1px solid var(--border-color)',
+                backgroundColor: ativo ? 'var(--accent-light)' : emTourEste ? '#ECFDF5' : 'var(--bg-card)',
                 color: 'var(--text-primary)',
                 textAlign: 'left',
                 minWidth: '220px',
                 flexShrink: 0,
               }}
             >
-              <div style={{ fontSize: '0.9rem', fontWeight: 800, marginBottom: '0.2rem' }}>{p.nome}</div>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.2rem' }}>
+                <span style={{ fontSize: '0.9rem', fontWeight: 800 }}>{p.nome}</span>
+                {modoTour === p._id && <Play size={16} color="#10B981" />}
+              </div>
               <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
                 <Clock size={12} /> {p.duracaoEstimada} min • {p.pontos.length} paragens
               </div>
@@ -158,7 +245,7 @@ export const Percursos: React.FC = () => {
 
       {loading && <p style={{ color: 'var(--text-secondary)' }}>A carregar percursos...</p>}
 
-      {/* Detalhe e Timeline do Percurso Selecionado */}
+      {/* Detalhe do Percurso Selecionado */}
       {selecionado && (
         <div
           style={{
@@ -202,11 +289,12 @@ export const Percursos: React.FC = () => {
             />
           </div>
 
-          {/* Próxima Obra - Quick Navigation */}
-          {proximaObra && (
+          {/* Botão Iniciar Tour / Continuar Tour */}
+          {(!emTour || tourCompleto) && pontos.length > 0 && (
             <div style={{ marginBottom: '1.5rem' }}>
               <button
-                onClick={() => navigate(`/obra/${proximaObra.ponto.codigoQR}`)}
+                onClick={iniciarTour}
+                disabled={modoTour !== null && modoTour !== percursoAtivo}
                 style={{
                   width: '100%',
                   display: 'flex',
@@ -215,22 +303,47 @@ export const Percursos: React.FC = () => {
                   gap: '0.6rem',
                   padding: '1rem',
                   borderRadius: '12px',
-                  background: 'linear-gradient(135deg, #4F46E5, #7C3AED)',
+                  background: tourCompleto ? 'linear-gradient(135deg, #10B981, #059669)' : 'linear-gradient(135deg, #4F46E5, #7C3AED)',
                   color: '#FFFFFF',
                   fontWeight: 800,
                   fontSize: '1rem',
-                  boxShadow: '0 4px 16px rgba(79,70,229,0.3)',
+                  boxShadow: tourCompleto ? '0 4px 16px rgba(16,185,129,0.3)' : '0 4px 16px rgba(79,70,229,0.3)',
                   border: 'none',
+                  opacity: modoTour !== null && modoTour !== percursoAtivo ? 0.5 : 1,
                 }}
               >
-                <span>Próxima Obra</span>
-                <span style={{ fontSize: '0.85rem', opacity: 0.9 }}>
-                  {proximaObra.ponto.titulo}
-                </span>
-                <ArrowRight size={20} />
+                {tourCompleto ? (
+                  <>
+                    <Award size={20} />
+                    <span>Percurso Concluído! Rever</span>
+                    <Award size={20} />
+                  </>
+                ) : emTour ? (
+                  <>
+                    <Pause size={20} />
+                    <span>Continuar Percurso (Etapa {etapaAtual + 1} de {pontos.length})</span>
+                  </>
+                ) : (
+                  <>
+                    <Play size={20} />
+                    <span>Iniciar Percurso</span>
+                  </>
+                )}
               </button>
             </div>
           )}
+
+          {/* Barra de Progresso */}
+          <div style={{ width: '100%', height: '8px', backgroundColor: 'var(--bg-input)', borderRadius: '4px', overflow: 'hidden', marginBottom: '1.25rem' }}>
+            <div
+              style={{
+                width: `${progAtual?.percentagem ?? 0}%`,
+                height: '100%',
+                backgroundColor: progAtual?.concluido ? '#10B981' : '#4F46E5',
+                transition: 'width 0.3s ease',
+              }}
+            />
+          </div>
 
           {/* Distinção do Percurso */}
           <div
@@ -261,8 +374,9 @@ export const Percursos: React.FC = () => {
           {/* Lista Ordenada de Etapas */}
           <h3 style={{ fontSize: '0.95rem', fontWeight: 800, marginBottom: '0.9rem' }}>Etapas do Percurso</h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-            {selecionado.pontos.map((ponto, idx) => {
+            {pontos.map((ponto, idx) => {
               const feito = visitadosSet.has(ponto._id);
+              const eAtual = emTour && idx === etapaAtual;
               return (
                 <div
                   key={ponto._id}
@@ -273,9 +387,10 @@ export const Percursos: React.FC = () => {
                     gap: '0.85rem',
                     padding: '0.85rem',
                     borderRadius: '10px',
-                    border: feito ? '1px solid #10B981' : '1px solid var(--border-color)',
-                    backgroundColor: 'var(--bg-input)',
+                    border: eAtual ? '2px solid #4F46E5' : feito ? '1px solid #10B981' : '1px solid var(--border-color)',
+                    backgroundColor: eAtual ? 'var(--accent-light)' : 'var(--bg-input)',
                     cursor: 'pointer',
+                    position: 'relative',
                   }}
                 >
                   <div
@@ -283,7 +398,7 @@ export const Percursos: React.FC = () => {
                       width: '30px',
                       height: '30px',
                       borderRadius: '50%',
-                      backgroundColor: feito ? '#10B981' : '#4F46E5',
+                      backgroundColor: feito ? '#10B981' : eAtual ? '#4F46E5' : '#4F46E5',
                       color: '#FFFFFF',
                       display: 'flex',
                       alignItems: 'center',
@@ -300,9 +415,14 @@ export const Percursos: React.FC = () => {
                       {ponto.titulo}
                     </div>
                     <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
-                      {ponto.sala?.nome || 'Museu'} • {feito ? 'Visitado' : 'Por visitar'}
+                      {ponto.sala?.nome || 'Museu'} • {feito ? 'Visitado' : eAtual ? 'Atual' : 'Por visitar'}
                     </div>
                   </div>
+                  {eAtual && (
+                    <span style={{ fontSize: '0.65rem', fontWeight: 700, color: '#4F46E5', backgroundColor: 'var(--accent-light)', padding: '0.15rem 0.4rem', borderRadius: '4px' }}>
+                      ATUAL
+                    </span>
+                  )}
                   <ChevronRight size={17} color="var(--text-muted)" />
                 </div>
               );
