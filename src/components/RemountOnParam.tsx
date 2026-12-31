@@ -1,5 +1,5 @@
 import React from 'react';
-import { useParams, useLocation } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 
 interface Props {
   children: React.ReactNode;
@@ -12,14 +12,11 @@ interface Props {
  */
 export const RemountOnParam: React.FC<Props> = ({ children, paramName = 'id' }) => {
   const params = useParams();
-  const location = useLocation();
   const paramValue = params[paramName];
 
-  // Create a key that changes when the parameter changes
-  const key = `${paramName}-${paramValue}`;
+  // Create a key that changes when the parameter value changes
+  // Use window.location.href to catch both path and query param changes
+  const key = `${paramName}-${paramValue}-${window.location.href}`;
 
-  // Also include pathname to handle cases where param might not change but path does
-  const pathKey = location.pathname;
-
-  return <React.Fragment key={`${key}-${pathKey}`}>{children}</React.Fragment>;
+  return <React.Fragment key={key}>{children}</React.Fragment>;
 };
