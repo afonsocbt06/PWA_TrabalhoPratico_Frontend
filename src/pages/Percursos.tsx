@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 import { useVisitor } from '../context/VisitorContext';
-import { Award, Check, ChevronRight, Clock, Compass, MapPin, Target, Star } from 'lucide-react';
+import { Award, Check, ChevronRight, Clock, Compass, MapPin, Target, Star, ArrowRight } from 'lucide-react';
 
 interface Percurso {
   _id: string;
@@ -39,6 +39,20 @@ export const Percursos: React.FC = () => {
   const visitadosSet = new Set(resumo?.pontosVisitados?.map((p) => p.pontoId) || []);
   const selecionado = percursos.find((p) => p._id === percursoAtivo);
   const progAtual = resumo?.progressoPercursos?.find((p) => p.percursoId === percursoAtivo);
+
+  // Find next unvisited artwork in the active percurso
+  const proximaObra = useMemo(() => {
+    if (!selecionado) return null;
+    const visitados = visitadosSet;
+    for (let i = 0; i < selecionado.pontos.length; i++) {
+      if (!visitados.has(selecionado.pontos[i]._id)) {
+        return { ponto: selecionado.pontos[i], index: i };
+      }
+    }
+    return null; // All visited
+  }, [selecionado, visitadosSet]);
+
+
 
   return (
     <div style={{ maxWidth: '880px', margin: '0 auto', padding: '1.25rem 1rem' }}>
@@ -187,6 +201,36 @@ export const Percursos: React.FC = () => {
               }}
             />
           </div>
+
+          {/* Próxima Obra - Quick Navigation */}
+          {proximaObra && (
+            <div style={{ marginBottom: '1.5rem' }}>
+              <button
+                onClick={() => navigate(`/obra/${proximaObra.ponto.codigoQR}`)}
+                style={{
+                  width: '100%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '0.6rem',
+                  padding: '1rem',
+                  borderRadius: '12px',
+                  background: 'linear-gradient(135deg, #4F46E5, #7C3AED)',
+                  color: '#FFFFFF',
+                  fontWeight: 800,
+                  fontSize: '1rem',
+                  boxShadow: '0 4px 16px rgba(79,70,229,0.3)',
+                  border: 'none',
+                }}
+              >
+                <span>Próxima Obra</span>
+                <span style={{ fontSize: '0.85rem', opacity: 0.9 }}>
+                  {proximaObra.ponto.titulo}
+                </span>
+                <ArrowRight size={20} />
+              </button>
+            </div>
+          )}
 
           {/* Distinção do Percurso */}
           <div
