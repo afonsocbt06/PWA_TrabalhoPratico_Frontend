@@ -50,13 +50,19 @@ export const Percursos: React.FC = () => {
   const totalVisitados = pontos.filter(p => visitadosSet.has(p._id)).length;
   const tourCompleto = emTour && pontos.length > 0 && pontos.every(p => visitadosSet.has(p._id));
 
+  // Helper to build tour URL
+  const buildTourUrl = (codigoQR: string, etapa: number) => {
+    if (!percursoAtual) return `/obra/${codigoQR}`;
+    return `/obra/${codigoQR}?tour=${percursoAtual._id}&etapa=${etapa}&total=${pontos.length}`;
+  };
+
   // Iniciar tour
   const iniciarTour = () => {
     if (!percursoAtual) return;
     setModoTour(percursoAtual._id);
     setEtapaAtual(0);
     if (pontos.length > 0) {
-      navigate(`/obra/${pontos[0].codigoQR}`);
+      navigate(buildTourUrl(pontos[0].codigoQR, 0));
     }
   };
 
@@ -65,7 +71,7 @@ export const Percursos: React.FC = () => {
     if (etapaAtual < pontos.length - 1) {
       setEtapaAtual(prev => prev + 1);
       const nextPonto = pontos[etapaAtual + 1];
-      navigate(`/obra/${nextPonto.codigoQR}`);
+      navigate(buildTourUrl(nextPonto.codigoQR, etapaAtual + 1));
     }
   };
 
@@ -74,7 +80,7 @@ export const Percursos: React.FC = () => {
     if (etapaAtual > 0) {
       setEtapaAtual(prev => prev - 1);
       const prevPonto = pontos[etapaAtual - 1];
-      navigate(`/obra/${prevPonto.codigoQR}`);
+      navigate(buildTourUrl(prevPonto.codigoQR, etapaAtual - 1));
     }
   };
 
@@ -97,7 +103,7 @@ export const Percursos: React.FC = () => {
           setTimeout(() => {
             setEtapaAtual(prev => prev + 1);
             const nextPonto = pontos[etapaAtual + 1];
-            navigate(`/obra/${nextPonto.codigoQR}`);
+            navigate(buildTourUrl(nextPonto.codigoQR, etapaAtual + 1));
           }, 500);
         }
       }
@@ -380,7 +386,7 @@ export const Percursos: React.FC = () => {
               return (
                 <div
                   key={ponto._id}
-                  onClick={() => navigate(`/obra/${ponto.codigoQR}`)}
+                  onClick={() => navigate(emTour ? buildTourUrl(ponto.codigoQR, idx) : `/obra/${ponto.codigoQR}`)}
                   style={{
                     display: 'flex',
                     alignItems: 'center',

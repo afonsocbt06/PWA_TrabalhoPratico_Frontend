@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api, resolveMediaUrl } from '../services/api';
 import { useVisitor } from '../context/VisitorContext';
-import { ArrowLeft, Check, Play, Pause, FileText, Download, Award, Volume2, Video, AlertTriangle } from 'lucide-react';
+import { ArrowLeft, Check, Play, Pause, FileText, Download, Award, Volume2, Video, AlertTriangle, ArrowRight, X } from 'lucide-react';
 
 interface PontoDetalhe {
   _id: string;
@@ -37,8 +37,19 @@ interface PontoDetalhe {
 
 export const DetalheObra: React.FC = () => {
   const navigate = useNavigate();
-  const { id } = useParams();
+  const { id: idParam } = useParams();
+  const id = idParam ?? '';
+  const [searchParams] = useSearchParams();
   const { resumo, recarregarResumo } = useVisitor();
+
+  // Tour state from URL params
+  const tourPercursoId = searchParams.get('tour');
+  const tourEtapa = searchParams.get('etapa');
+  const tourTotal = searchParams.get('total');
+  const emTour = !!tourPercursoId && tourEtapa !== null;
+
+  const tourEtapaNum = emTour ? parseInt(tourEtapa!, 10) : 0;
+  const tourTotalNum = emTour ? parseInt(tourTotal!, 10) : 0;
 
   const [ponto, setPonto] = useState<PontoDetalhe | null>(null);
   const [loading, setLoading] = useState(true);
@@ -56,6 +67,7 @@ export const DetalheObra: React.FC = () => {
 
   useEffect(() => {
     const carregar = async () => {
+      if (!id) return;
       setLoading(true);
       setErro(null);
       try {
@@ -67,7 +79,7 @@ export const DetalheObra: React.FC = () => {
         setLoading(false);
       }
     };
-    if (id) carregar();
+    carregar();
   }, [id]);
 
   if (loading) {
@@ -434,6 +446,114 @@ export const DetalheObra: React.FC = () => {
         <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#4F46E5' }}>{ponto.codigoQR}</span>
       </div>
 
+      {/* Tour Navigation Bar */}
+      {emTour && (
+        <div style={{ 
+          marginBottom: '1rem', 
+          padding: '0.75rem 1rem', 
+          backgroundColor: 'var(--bg-card)', 
+          border: '1px solid var(--border-color)', 
+          borderRadius: '10px', 
+          display: 'flex', 
+          alignItems: 'center', 
+          justifyContent: 'space-between', 
+          gap: '0.75rem',
+          flexWrap: 'wrap',
+          boxShadow: 'var(--card-shadow)'
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+            <button onClick={() => navigate(-1)} style={{ padding: '0.5rem', borderRadius: '8px', backgroundColor: 'var(--bg-input)', color: 'var(--text-secondary)' }}>
+              <X size={18} />
+            </button>
+            <div>
+              <div style={{ fontSize: '0.9rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                {tourTotalNum > 0 ? `Etapa ${tourEtapaNum + 1} de ${tourTotalNum}` : 'Modo Tour'}
+              </div>
+              <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>
+                Percurso em progresso
+              </div>
+            </div>
+          </div>
+          <div style={{ display: 'flex', gap: '0.5rem' }}>
+            <button 
+              onClick={() => {
+                const params = new URLSearchParams(window.location.search);
+                params.set('etapa', String(Math.max(0, tourEtapaNum - 1)));
+                navigate(`/obra/${id}?${params.toString()}`);
+              }} 
+              disabled={tourEtapaNum === 0} 
+              style={{ 
+                padding: '0.5rem 1rem', 
+                borderRadius: '8px', 
+                backgroundColor: tourEtapaNum === 0 ? 'var(--bg-input)' : '#4F46E5', 
+                color: tourEtapaNum === 0 ? 'var(--text-secondary)' : '#FFFFFF', 
+                fontWeight: 700, 
+                fontSize: '0.85rem', 
+                display: 'flex', 
+                alignItems: 'center', 
+                gap: '0.4rem', 
+                border: 'none' 
+              }}
+            >
+              <ArrowLeft size={18} /> Anterior
+            </button>
+            <div style={{ 
+              padding: '0.5rem 1rem', 
+              borderRadius: '8px', 
+              backgroundColor: 'var(--bg-input)', 
+              color: 'var(--text-primary)', 
+              fontWeight: 700, 
+              fontSize: '0.85rem',
+              minWidth: '80px',
+              textAlign: 'center'
+            }}>
+              {tourEtapaNum + 1} / {tourTotalNum}
+            </div>
+            <button 
+              onClick={() => {
+                const params = new URLSearchParams(window.location.search);
+                params.set('etapa', String(Math.min(tourTotalNum - 1, tourEtapaNum + 1)));
+                navigate(`/obra/${id}?${params.toString()}`);
+              }} 
+              disabled={tourEtapaNum >= tourTotalNum - 1} 
+              style={{ 
+                padding: '0.5rem 1rem', 
+                borderRadius: '8px', 
+                backgroundColor: tourEtapaNum >= tourTotalNum - 1 ? 'var(--bg-input)' : '#10B981', 
+                color: tourEtapaNum >= tourTotalNum - 1 ? 'var(--text-secondary)' : '#FFFFFF', 
+                fontWeight: 700, 
+                fontSize: '0.85rem', 
+                display: 'flex', 
+                alignItems: 'center', 
+                gap: '0.4rem', 
+                border: 'none' 
+              }}
+            >
+              Próxima <ArrowRight size={18} />
+            </button>
+            <button 
+              onClick={() => {
+                const params = new URLSearchParams(window.location.search);
+                params.delete('tour');
+                params.delete('etapa');
+                params.delete('total');
+                navigate(`/obra/${id}${params.toString() ? '?' + params.toString() : ''}`);
+              }} 
+              style={{ 
+                padding: '0.5rem 1rem', 
+                borderRadius: '8px', 
+                backgroundColor: 'transparent', 
+                color: 'var(--text-secondary)', 
+                fontWeight: 600, 
+                fontSize: '0.75rem',
+                border: '1px solid var(--border-color)'
+              }}
+            >
+              Sair Tour
+            </button>
+          </div>
+        </div>
+      )}
       {avisoDistincao && (
         <div
           style={{
