@@ -197,57 +197,34 @@ export const ScannerQR: React.FC = () => {
             />
             <div id="qr-reader-fallback" style={{ width: '100%', height: '100%', display: usandoFallback ? 'block' : 'none' }} />
             
-            {/* QR Code scan frame - SQUARE like a real QR code */}
+            {/* QR Code scan frame - CLEAN SQUARE */}
             <div style={{ 
               position: 'absolute', 
               top: '50%', left: '50%', 
               transform: 'translate(-50%, -50%)',
-              width: '75%', height: '75%',
-              maxWidth: '300px', maxHeight: '300px',
-              border: '4px solid #4F46E5', 
-              borderRadius: '8px', 
-              boxShadow: '0 0 0 9999px rgba(15,23,42,0.9), 0 0 32px rgba(79,70,229,0.4)', 
+              width: '70%', height: '70%',
+              maxWidth: '280px', maxHeight: '280px',
+              border: '2px solid #4F46E5', 
+              borderRadius: '12px', 
+              boxShadow: '0 0 0 9999px rgba(15,23,42,0.85)', 
               pointerEvents: 'none',
               backgroundColor: 'transparent'
             }}>
-              {/* QR Code style corner brackets - all 4 corners (larger, more visible) */}
-              <div style={{ position: 'absolute', top: -6, left: -6, width: 36, height: 36, borderTop: '5px solid #4F46E5', borderLeft: '5px solid #4F46E5', borderTopLeftRadius: 6 }} />
-              <div style={{ position: 'absolute', top: -6, right: -6, width: 36, height: 36, borderTop: '5px solid #4F46E5', borderRight: '5px solid #4F46E5', borderTopRightRadius: 6 }} />
-              <div style={{ position: 'absolute', bottom: -6, left: -6, width: 36, height: 36, borderBottom: '5px solid #4F46E5', borderLeft: '5px solid #4F46E5', borderBottomLeftRadius: 6 }} />
-              <div style={{ position: 'absolute', bottom: -6, right: -6, width: 36, height: 36, borderBottom: '5px solid #4F46E5', borderRight: '5px solid #4F46E5', borderBottomRightRadius: 6 }} />
+              {/* 4 clean corner brackets */}
+              <div style={{ position: 'absolute', top: -4, left: -4, width: 24, height: 24, borderTop: '3px solid #4F46E5', borderLeft: '3px solid #4F46E5' }} />
+              <div style={{ position: 'absolute', top: -4, right: -4, width: 24, height: 24, borderTop: '3px solid #4F46E5', borderRight: '3px solid #4F46E5' }} />
+              <div style={{ position: 'absolute', bottom: -4, left: -4, width: 24, height: 24, borderBottom: '3px solid #4F46E5', borderLeft: '3px solid #4F46E5' }} />
+              <div style={{ position: 'absolute', bottom: -4, right: -4, width: 24, height: 24, borderBottom: '3px solid #4F46E5', borderRight: '3px solid #4F46E5' }} />
               
-              {/* Inner corner markers - QR code style (positioned at QR finder pattern locations) */}
-              <div style={{ position: 'absolute', top: 12, left: 12, width: 24, height: 24, border: '3px solid #4F46E5', borderRadius: 3, backgroundColor: 'rgba(79,70,229,0.1)' }} />
-              <div style={{ position: 'absolute', top: 12, right: 12, width: 24, height: 24, border: '3px solid #4F46E5', borderRadius: 3, backgroundColor: 'rgba(79,70,229,0.1)' }} />
-              <div style={{ position: 'absolute', bottom: 12, left: 12, width: 24, height: 24, border: '3px solid #4F46E5', borderRadius: 3, backgroundColor: 'rgba(79,70,229,0.1)' }} />
-              <div style={{ position: 'absolute', bottom: 12, right: 12, width: 24, height: 24, border: '3px solid #4F46E5', borderRadius: 3, backgroundColor: 'rgba(79,70,229,0.1)' }} />
-              
-              {/* Animated scanning line - vertical through the square */}
+              {/* Subtle scanning line */}
               <div style={{ 
                 position: 'absolute', 
-                top: '8%', left: '15%', right: '15%', 
-                height: '4px', 
-                background: 'linear-gradient(90deg, transparent, #4F46E5, #4F46E5, transparent)', 
-                borderRadius: '2px', 
-                boxShadow: '0 0 20px #4F46E5, 0 0 40px #4F46E5',
-                animation: 'scanLine 2s ease-in-out infinite' 
+                top: '10%', left: '20%', right: '20%', 
+                height: '2px', 
+                background: 'linear-gradient(90deg, transparent, #4F46E5, transparent)', 
+                borderRadius: '1px',
+                animation: 'scanLine 2.5s ease-in-out infinite' 
               }} />
-              
-              {/* Center alignment guide text */}
-              <div style={{ 
-                position: 'absolute', 
-                bottom: '-36px', left: '50%', 
-                transform: 'translateX(-50%)',
-                fontSize: '0.7rem', 
-                color: '#4F46E5', 
-                fontWeight: 800,
-                letterSpacing: '0.1em',
-                textTransform: 'uppercase',
-                whiteSpace: 'nowrap',
-                textShadow: '0 1px 2px rgba(0,0,0,0.5)'
-              }}>
-                ALINHAR CÓDIGO QR
-              </div>
             </div>
 
             {!cameraAtiva && (
