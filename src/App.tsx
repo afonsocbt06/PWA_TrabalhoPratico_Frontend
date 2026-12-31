@@ -7,6 +7,7 @@ import { NotificationProvider } from './context/NotificationContext';
 import { Navbar } from './components/Navbar';
 import { WelcomeGate } from './components/WelcomeGate';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { RemountOnParam } from './components/RemountOnParam';
 
 import { Home } from './pages/Home';
 import { Login } from './pages/Login';
@@ -39,7 +40,7 @@ const AppShell: React.FC = () => {
           <Route path="/login" element={<Login />} />
           <Route path="/registo" element={<Registo />} />
           <Route path="/scan" element={<ScannerQR />} />
-          <Route path="/obra/:id" element={<DetalheObra />} />
+          <Route path="/obra/:id" element={<RemountOnParam paramName="id"><DetalheObra /></RemountOnParam>} />
           <Route path="/percursos" element={<Percursos />} />
           <Route path="/loja" element={<Loja />} />
           <Route path="/apoio" element={<Apoio />} />
