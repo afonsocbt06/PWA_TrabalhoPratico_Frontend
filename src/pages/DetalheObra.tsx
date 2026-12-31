@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams, useLocation } from 'react-router-dom';
 import { api, resolveMediaUrl } from '../services/api';
 import { useVisitor } from '../context/VisitorContext';
 import { ArrowLeft, Check, Play, Pause, FileText, Download, Award, Volume2, Video, AlertTriangle, ArrowRight, X } from 'lucide-react';
@@ -40,6 +40,7 @@ export const DetalheObra: React.FC = () => {
   const { id: idParam } = useParams();
   const id = idParam ?? '';
   const [searchParams] = useSearchParams();
+  const location = useLocation();
   const { resumo, recarregarResumo } = useVisitor();
 
   // Tour state from URL params
@@ -81,6 +82,15 @@ export const DetalheObra: React.FC = () => {
     };
     carregar();
   }, [id]);
+
+  // Reload artwork when location changes (for tour navigation)
+  useEffect(() => {
+    const pathId = location.pathname.split('/obra/')[1]?.split('?')[0];
+    if (pathId && pathId !== id) {
+      // Force reload by navigating to the full URL (triggers React Router to update params)
+      navigate(window.location.href, { replace: true });
+    }
+  }, [location.pathname, id, navigate]);
 
   if (loading) {
     return <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-secondary)' }}>A carregar obra...</div>;
